@@ -1,0 +1,48 @@
+============================================================
+  BU ZIP (2026-08-13-m05) — ÖNCE BUNU OKU
+============================================================
+
+0) Stream fee = %0.5. Python botundaki gibi:
+   (en pahalı − en ucuz) / en ucuz > %0.5 → aday.
+   Gönderim hâlâ canlı SDK NET>0 ister. Mid %95 yalan olabilir.
+
+1) Al + sat artık RESMİ SDK ile.
+   @pump-fun/pump-sdk          bonding curve
+   @pump-fun/pump-swap-sdk     PumpSwap AMM
+   @meteora-ag/dlmm            DLMM (bitmap extension dahil — 6036 yok)
+   @meteora-ag/cp-amm-sdk      DAMM v2
+   İki bacak TEK VersionedTransaction. Simülasyon fail → gönderilmez.
+   NET ≤ −0.00004 → gönderilmez. Fee kadar eksi (SEND-FEE-LOSS) şimdilik gider.
+
+2) pumpapi varsayılan KAPALI.
+   Eski Lightning tx'ler senin privateKey'ini api.pumpapi.io'ya yolluyordu
+   ve DLMM'de 6036 (bitmap) / DAMM dust'ta 6002 (slippage) yiyordun.
+   Sadece fee kaybettin (~0.000055 SOL / fail). Anapara revert oldu.
+
+3) Her venue çifti taranır.
+   Pump.fun ↔ PumpSwap ↔ DLMM ↔ DAMM v2
+   Eski filtre "sadece PS+DAMM ≥2 SOL" 0 çift buluyordu — bot bozuk değildi,
+   o gün piyasada o kadar şişman çift yoktu.
+
+4) 0.005 SOL ile zengin olunmaz.
+   2 ATA kirası peşin ~0.004 SOL. Kalan ~0.001 ile gerçek arb (0.2–1.5%)
+   fee'yi zor geçer. En az 0.02, gerçekçi 0.05–0.2 SOL.
+
+5) Kurulum (ESKİ KLASÖRÜ KARIŞTIRMA)
+   - solana-atomic-arb (1)/(2)/...(10) sil
+   - bu zip'i temiz aç
+   - .env'yi SİLME, üzerine .env.example KOPYALAMA
+   - src/ klasörünün tamamını değiştir
+   - npm install && npm test && npm run dry-run
+
+   Beklenen:
+     version       2026-08-13-fee
+     SEND-FEE-LOSS veya SENT-SDK
+     token program { program: "token-2022" }   (App gibi Tokenz mint)
+
+   Eski "discovery-o:" / "discovery-n:" / "discovery: 10 overlapping"
+   görürsen YANLIŞ src/ çalışıyor.
+
+6) Public RPC 429/403 verir (getMultipleAccountsInfo).
+   Helius / Triton / QuickNode şart. Aksi halde on-chain refresh atlanır,
+   sadece DexScreener ekranı çalışır — LIVE'a geçme.

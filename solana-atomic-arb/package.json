@@ -1,0 +1,50 @@
+{
+  "name": "solana-atomic-arb",
+  "version": "1.0.0",
+  "description": "Atomic single-tx arbitrage across Pump.fun, PumpSwap and Meteora. Fee-aware: never sends if fees would wipe the edge.",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "live": "tsx src/index.ts --live",
+    "scan": "tsx src/index.ts --scan-only",
+    "dry-run": "tsx src/index.ts --scan-only",
+    "close-atas": "tsx scripts/close-atas.ts",
+    "recover": "tsx scripts/recover-dust.ts",
+    "doctor": "tsx scripts/doctor.ts",
+    "test": "tsx --test src/math/*.test.ts src/execution/*.test.ts src/venues/*.test.ts src/discovery/*.test.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "solana",
+    "arbitrage",
+    "pumpfun",
+    "pumpswap",
+    "meteora",
+    "atomic"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@meteora-ag/cp-amm-sdk": "^1.2.4",
+    "@meteora-ag/dlmm": "^1.5.4",
+    "@pump-fun/pump-sdk": "^1.36.0",
+    "@pump-fun/pump-swap-sdk": "^1.19.0",
+    "@solana/spl-token": "^0.4.13",
+    "@solana/web3.js": "^1.98.4",
+    "bn.js": "^5.2.2",
+    "bs58": "^6.0.0",
+    "dotenv": "^16.6.1",
+    "ws": "^8.21.3"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.1.6",
+    "@types/node": "^22.16.5",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  }
+}

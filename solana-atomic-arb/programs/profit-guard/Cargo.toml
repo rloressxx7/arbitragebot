@@ -1,0 +1,15 @@
+[package]
+name = "profit-guard"
+version = "1.0.0"
+edition = "2021"
+description = "On-chain min-balance assertion for atomic Solana arb. Reverts the whole tx if the wallet (or a token account) is below a floor."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+solana-program = "1.18"
+
+[features]
+no-entrypoint = []

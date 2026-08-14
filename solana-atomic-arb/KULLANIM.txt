@@ -1,0 +1,77 @@
+============================================================
+  SOLANA ATOMIC ARB — 3 DAKİKADA ÇALIŞTIR
+============================================================
+
+1) Node 20+ kurulu olsun.
+
+2) .env dosyasını doldur:
+
+     cp .env.example .env
+     nano .env
+
+   Zorunlu:
+     RPC_URL=...          (Helius / Triton / QuickNode — public RPC yetmez)
+     PRIVATE_KEY=...      (base58 secret)  VEYA  KEYPAIR_PATH=/path/id.json
+
+   İlk gün kesinlikle:
+     DRY_RUN=true
+
+3) Kur ve başlat (işlem GÖNDERİLMEZ):
+
+     npm install
+     npm start
+
+   Bot:
+     - Pump.fun + PumpSwap + Meteora DLMM + DAMM v2'de aynı coin'i arar
+     - Resmi SDK ile AL + SAT ix kurar, TEK atomik tx
+     - Fee'ler düşülmüş NET kârı hesaplar
+     - Eşik altındaysa / sim fail ise GÖNDERMEZ
+     - DRY_RUN=true iken zincire hiçbir şey gitmez
+     - Banner: version 2026-08-13-ws
+     - Python tahtasi = sinyal. Token TAMAMI tek tx'te satilir
+     - live-q reddi YOK. Yön çevrilmez.
+     - GTA6 tozu: npm run recover
+
+4) Log'larda "PROFIT ... NET 0.00x SOL" ve "simulation passed"
+   satırlarını bir süre izle. Simülasyonlar sürekli fail oluyorsa
+   canlıya geçme — RPC veya hesap layout'u uyumsuzdur.
+
+5) Canlı (gerçek para):
+
+     DRY_RUN=false   (.env)
+     npm run live
+
+   Veya tek seferlik:
+     npm run live
+
+6) Kârı fee yemesin diye dokunma — AMA oranı mantıklı olsun:
+     MIN_PROFIT_LAMPORTS=20000     (0.00002 SOL)
+     MAX_SOL_PER_TRADE=0.05        (0.05 SOL)
+     0.001 tavan + 0.0005 min = %50 spread ister. Gerçek arb %0.3–1.5.
+     Public RPC (api.mainnet-beta) 429 verir, havuz okunmaz.
+     Helius / Triton / QuickNode kullan.
+     0.006 SOL ile 2 ATA açılamaz — en az 0.02, gerçekçi 0.05+.
+     Al+sat SADECE resmi SDK. pumpapi sadece fiyat stream (privateKey yok).
+     Fee = 5000 lamport imza + 1 µLamport priority. Jito kapalı.
+
+   Eski klasör (1)/(2)/(3) karıştırma. src/ komple değişsin.
+   cp .env.example .env  ÇALIŞAN cüzdan .env'sinin üstüne ASLA.
+
+7) Belirli coin'ler:
+
+     WATCH_MINTS=mint1,mint2
+     DISCOVER=false
+
+8) Toz ATA kirasını geri al:
+
+     npm run close-atas
+
+9) Opsiyonel on-chain kilit (programs/profit-guard):
+     deploy et, PROFIT_GUARD_PROGRAM_ID yaz.
+     Zorunlu değil — satış min_out zaten atomik kilit.
+
+UYARI
+  Arb yarıştırılan bir iş. Ev interneti + umuma açık RPC ile
+  çoğu fırsat sen bakarken kapanır. Bu bir "bas-para-bassın"
+  scripti değil; doğru kurulmuş, fee-aware, atomik bir motor.
+  Kayıplardan sen sorumlusun. Anahtarını kimseyle paylaşma.

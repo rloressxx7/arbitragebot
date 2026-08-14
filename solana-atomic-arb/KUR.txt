@@ -1,0 +1,31 @@
+SENIN LOG ESKI KOD.
+
+Kanit:
+  "no python signal this pass"     = ESKI
+  "live NET>0 only"                = ESKI
+  "stream mid>0.5% fee → live-q"   = ESKI
+
+Yeni kod bunlari YAZMAZ. Yeni kod yazar:
+  version  2026-08-13-go2
+  pumpapi stream connected { note: "WS-BINARY-GO" }
+  STREAM LIVE { events: 2000+, hits: 5+ }
+  TAKE { n: 12, top: ["PITCOIN +27% ..."] }
+
+YAP (PowerShell, tek blok):
+
+  # 1) Botu durdur (Ctrl+C)
+  # 2) .env'yi masaya al
+  copy ".env" "$env:USERPROFILE\Desktop\env-YEDEK"
+  # 3) Eski (27)(28) klasorlerini SIL
+  # 4) Bu zip'i Desktop\arb-go icine ac
+  # 5) .env'yi icine koy
+  copy "$env:USERPROFILE\Desktop\env-YEDEK" ".\.env"
+  # 6)
+  npm install
+  type src\version.ts
+  #   icinde 2026-08-13-go GORMELISIN
+  npm run live
+
+VEYA BASLAT.bat cift tikla. Yanlis src ise BAT durur.
+
+cp .env.example .env   YAPMA.

@@ -1,0 +1,14 @@
+2026-08-13-pnl
+
+PnL = confirmed on-chain fills only.
+MC / DexScreener / UI avg price asla PnL'ye girmez.
+
+Landed tx log:
+  TRADE VERIFICATION
+  SOL Spent / Received, fees, rent, wrap
+  Execution PnL  vs  Net Wallet PnL  vs  MC (n/a)
+  PNL VERIFICATION WARNING if they diverge
+
+Failed tx: PnL kaydedilmez.
+
+Banner: version 2026-08-13-pnl
