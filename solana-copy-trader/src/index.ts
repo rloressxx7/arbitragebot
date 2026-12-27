@@ -69,41 +69,36 @@ function tokenBalance(balances: unknown, wallet: string, mint: string): number |
   return Number.isFinite(n) ? n : undefined;
 }
 
-async function pumpApiLocalTrade(action: "buy" | "sell", mint: string, amount: number | string, quote: boolean) {
+async function pumpApiLiveTrade(action: "buy" | "sell", mint: string, amount: number | string, quote: boolean) {
   if (DRY_RUN || !LIVE) {
     log("DRY-RUN intent", { action, mint, amount, denominatedInQuote: quote });
     return;
   }
-  const secret = required("COPY_WALLET_SECRET_KEY");
+  const apiKey = required("PUMPAPI_API_KEY");
   const publicKey = required("COPY_WALLET_PUBLIC_KEY");
-  const rpcUrl = required("RPC_URL");
-  const signer = Keypair.fromSecretKey(bs58.decode(secret));
-  if (signer.publicKey.toBase58() !== publicKey) throw new Error("COPY_WALLET_PUBLIC_KEY does not match local secret key");
-
   const response = await fetch(TRADE_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      publicKey, action, mint, quoteMint: WSOL, amount,
+      apiKey, publicKey, action, mint, quoteMint: WSOL, amount,
       denominatedInQuote: quote ? "true" : "false",
       slippage: SLIPPAGE, priorityFee: PRIORITY_FEE,
+      guaranteedDelivery: "true",
     }),
   });
-  if (!response.ok) throw new Error(`PumpAPI trade request failed: HTTP ${response.status} ${await response.text()}`);
-  const raw = new Uint8Array(await response.arrayBuffer());
-  let tx: VersionedTransaction;
-  try { tx = VersionedTransaction.deserialize(raw); }
-  catch { throw new Error("PumpAPI did not return a supported unsigned VersionedTransaction; live trade aborted."); }
-  const requiredSigners = tx.message.staticAccountKeys.slice(0, tx.message.header.numRequiredSignatures);
-  if (!requiredSigners.some(key => key.equals(signer.publicKey))) throw new Error("Unsigned transaction does not require the configured copy wallet; aborted.");
-  tx.sign([signer]);
-  const connection = new Connection(rpcUrl, "confirmed");
-  const signature = await connection.sendTransaction(tx, { maxRetries: 3, preflightCommitment: "confirmed" });
-  log("LIVE transaction sent", { action, mint, signature, solscan: `https://solscan.io/tx/${signature}` });
-  const confirmation = await connection.confirmTransaction(signature, "confirmed");
-  if (confirmation.value.err) throw new Error(`Transaction failed on-chain: ${JSON.stringify(confirmation.value.err)}`);
+  const body = await response.text();
+  if (!response.ok) throw new Error(`PumpAPI trade request failed: HTTP ${response.status} ${body}`);
+  let result: { signature?: string; signatures?: string[]; err?: string };
+  try { result = JSON.parse(body) as typeof result; }
+  catch { throw new Error("PumpAPI returned a non-JSON response; trade status is unknown. Check wallet activity before retrying."); }
+  if (result.err) throw new Error(`PumpAPI rejected trade: ${result.err}`);
+  const signatures = result.signatures ?? (result.signature ? [result.signature] : []);
+  if (!signatures.length) throw new Error(`PumpAPI returned no transaction signature: ${body}`);
+  log("LIVE transaction submitted", {
+    action, mint, signatures,
+    solscan: signatures.map(signature => `https://solscan.io/tx/${signature}`),
+  });
 }
-
 async function handleEvent(ev: TradeEvent) {
   const signature = String(ev.signature ?? "");
   const mint = String(ev.mint ?? "");
@@ -126,7 +121,7 @@ async function handleEvent(ev: TradeEvent) {
       if (Object.keys(state.positions).length >= MAX_OPEN && !state.positions[mint]) { log("SKIP open position cap", { signature, mint }); continue; }
       if (state.positions[mint]) { log("SKIP duplicate open position", { signature, mint }); continue; }
       log("TARGET BUY detected", { signature, mint, targetTokenAmount: trade.tokenAmount });
-      await pumpApiLocalTrade("buy", mint, BUY_SOL, true);
+      await pumpApiLiveTrade("buy", mint, BUY_SOL, true);
       state.positions[mint] = { mint, openedAt: Date.now() };
       state.daily.buys++;
       save();
@@ -146,7 +141,7 @@ async function handleEvent(ev: TradeEvent) {
     log("TARGET SELL detected", { signature, mint, targetSoldFraction: percent });
     // PumpAPI percentage sells apply to this wallet's current token balance.
     // Use a dedicated, initially empty copy wallet so unrelated holdings are not sold.
-    await pumpApiLocalTrade("sell", mint, percent, false);
+    await pumpApiLiveTrade("sell", mint, percent, false);
     if (fraction >= 0.9999) delete state.positions[mint];
     save();
   }
