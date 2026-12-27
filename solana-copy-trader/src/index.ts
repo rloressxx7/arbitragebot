@@ -46,10 +46,14 @@ type TradeEvent = {
 function targetTrades(ev: TradeEvent): Array<{ action: "buy" | "sell"; tokenAmount?: number }> {
   const rows = Array.isArray(ev.breakdown) ? ev.breakdown.map(asRecord) : [];
   const matched = rows.filter(row => row.trader === TARGET && (row.action === "buy" || row.action === "sell"));
-  if (matched.length) return matched.map(row => ({
-    action: row.action as "buy" | "sell",
-    tokenAmount: Number(row.tokenAmount),
-  }));
+  if (matched.length) {
+    const totals = new Map<"buy" | "sell", number>();
+    for (const row of matched) {
+      const action = row.action as "buy" | "sell";
+      totals.set(action, (totals.get(action) ?? 0) + Number(row.tokenAmount ?? 0));
+    }
+    return [...totals].map(([action, tokenAmount]) => ({ action, tokenAmount }));
+  }
   // txSigner is only a fallback for older/simple event shapes. Current docs say
   // tradersInvolved/breakdown is authoritative for copy-trading attribution.
   if (ev.txSigner === TARGET && (ev.action === "buy" || ev.action === "sell")) {
@@ -109,7 +113,7 @@ async function handleEvent(ev: TradeEvent) {
     const trade = trades[i]!;
     // A single Solana signature can emit several stream events. Never dedupe by
     // signature alone: keep one key per signature + mint + action + breakdown row.
-    const eventKey = [signature, mint, trade.action, ev.poolId ?? "", i].join(":");
+    const eventKey = [signature, mint, trade.action].join(":");
     if (state.seen.includes(eventKey)) continue;
     state.seen.push(eventKey);
     if (state.seen.length > 10000) state.seen.splice(0, state.seen.length - 10000);
