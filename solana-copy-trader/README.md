@@ -9,7 +9,7 @@ Standalone copy-trading module. It does not modify or replace the arbitrage engi
 - On a target buy, creates a fixed-size buy intent (default `0.05 SOL`).
 - On a target sell, mirrors the percentage of the target's token balance sold, using the stream's pre/post balances. If the percentage cannot be established safely, it skips the sell.
 - Deduplicates signatures and persists position/daily counters in `state.json`.
-- Defaults to DRY RUN. Live mode uses PumpAPI local transactions: PumpAPI returns an unsigned transaction; the bot signs locally and sends it through the configured RPC. The private key is never sent to PumpAPI.
+- Defaults to DRY RUN. Live mode uses PumpAPI Lightning execution with a PumpAPI API key stored locally in `.env`. PumpAPI handles signing and broadcast; the raw private key is not stored in this bot.
 
 ## Setup
 
@@ -21,7 +21,7 @@ npm install
 cp .env.example .env
 ```
 
-Set `COPY_WALLET_PUBLIC_KEY`, `COPY_WALLET_SECRET_KEY` and a reliable `RPC_URL` in the local `.env`. The secret is base58 and must never be committed or pasted into chat. Use a dedicated wallet funded only with the amount you are prepared to risk.
+Create a dedicated trading wallet and generate its PumpAPI `apiKey` on the official Trade API page (`https://pumpapi.io/trade-api`). Put `PUMPAPI_API_KEY` and the matching `COPY_WALLET_PUBLIC_KEY` in your local `.env`. Keep the API key private and never commit it or paste it into chat. Fund only this dedicated wallet with the amount you are prepared to risk.
 
 ## Run safely first
 
@@ -41,7 +41,7 @@ DRY_RUN=false
 ENABLE_LIVE=true
 ```
 
-Then restart. The bot uses PumpAPI's local-transaction mode and signs in-process. PumpAPI documents that local transactions return raw unsigned transaction bytes. Check compatibility of the installed Solana transaction SDK with PumpAPI's current transaction version before enabling live mode; a failed compatibility check must stop trading, not fall back to remote signing.
+Then restart. The bot submits trades through PumpAPI Lightning using the local API key. PumpAPI reports transaction signatures and errors in its response; inspect every signature on Solscan.
 
 ## Important
 
